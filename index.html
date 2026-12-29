@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio Hub — Gestão de Projetos e Atividades</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+
+  <!-- TELA DE AUTENTICAÇÃO E APRESENTAÇÃO -->
+  <section id="authView" class="auth-shell anim-in">
+    <div class="hero-card">
+      <span class="brand-pill">Estúdio Hub • Projetos & Atividades na Nuvem</span>
+      <h1 class="hero-title">Organize projetos, estudos e entregas sem bagunça.</h1>
+      <p class="hero-sub">
+        Cada projeto tem sua própria aba e calendário sincronizados em qualquer dispositivo. Misture atividades práticas — como estudar 30 min ou montar roteiros de semanas — com gravações só quando fizer sentido.
+      </p>
+
+      <div class="hero-grid">
+        <div class="hero-mini">
+          <strong>Abas dedicadas por projeto</strong>
+          <span>Abra TikTok, YouTube, Estudos ou qualquer frente direto no menu.</span>
+        </div>
+        <div class="hero-mini">
+          <strong>Tipos de atividade livres</strong>
+          <span>Estudo, planejamento, rotina, execução ou gravar conteúdo.</span>
+        </div>
+        <div class="hero-mini">
+          <strong>Calendário Mês, Semana e Dia</strong>
+          <span>Arraste e solte atividades entre datas com salvamento instantâneo.</span>
+        </div>
+        <div class="hero-mini">
+          <strong>Pausar ou cancelar</strong>
+          <span>Mova projetos para Pausados ou Cancelados mantendo o histórico.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div id="envWarning" class="auth-notice auth-notice-warn hidden">
+        Configure <strong>VITE_SUPABASE_URL</strong> e <strong>VITE_SUPABASE_ANON_KEY</strong> no arquivo <code>.env</code> para conectar ao banco na nuvem.
+      </div>
+
+      <button id="btnGoogleAuth" type="button" class="btn" style="width:100%;padding:11px;margin-bottom:14px;font-weight:700;background:#fff;">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continuar com Google
+      </button>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:12px;">
+        <span style="flex:1;height:1px;background:var(--line);"></span>
+        <span>ou use e-mail e senha</span>
+        <span style="flex:1;height:1px;background:var(--line);"></span>
+      </div>
+
+      <div class="tabs-auth">
+        <button id="tabLogin" type="button" class="active">Fazer login</button>
+        <button id="tabRegister" type="button">Criar conta</button>
+      </div>
+
+      <div id="authFeedback" class="auth-notice hidden"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" placeholder="voce@exemplo.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Senha</label>
+          <input type="password" id="loginPass" placeholder="Sua senha" autocomplete="current-password" required />
+        </div>
+        <button id="btnLoginSubmit" class="btn btn-primary" style="width:100%;padding:11px;" type="submit">
+          Entrar no painel
+        </button>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <label for="regName">Nome ou workspace</label>
+          <input type="text" id="regName" placeholder="Ex.: Levi" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="regEmail">E-mail</label>
+          <input type="email" id="regEmail" placeholder="voce@exemplo.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="regPass">Senha (mínimo 6 caracteres)</label>
+          <input type="password" id="regPass" minlength="6" placeholder="Crie uma senha segura" autocomplete="new-password" required />
+        </div>
+        <button id="btnRegisterSubmit" class="btn btn-primary" style="width:100%;padding:11px;" type="submit">
+          Criar conta na nuvem
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SHELL PRINCIPAL DO APLICATIVO -->
+  <section id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;">
+          <strong style="font-size:16px;color:var(--brown);">Estúdio Hub</strong>
+          <span id="syncPill" class="sync-pill" data-status="saved" title="Status de sincronização">
+            <span class="sync-dot"></span>
+            <span id="syncText">Salvo na nuvem</span>
+          </span>
+        </div>
+        <div id="userLabel" style="font-size:12px;color:var(--muted);padding:4px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      </div>
+
+      <nav class="nav-group">
+        <button class="nav-btn active" type="button" data-nav="tasks">
+          <span>Central de tarefas</span>
+          <span id="badgeTasks" class="badge" style="background:var(--surface-soft);color:var(--brown);">0</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="projects">
+          <span>Projetos</span>
+          <span id="badgeProjects" class="badge" style="background:var(--surface-soft);color:var(--brown);">0</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="ideas">
+          <span>Ideias</span>
+          <span id="badgeIdeas" class="badge" style="background:var(--surface-soft);color:var(--brown);">0</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="statuses">
+          <span>Status & Parâmetros</span>
+        </button>
+      </nav>
+
+      <div style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="side-section-title">
+          <span>Abas de projetos</span>
+          <button id="btnSidebarNewProject" type="button" class="btn btn-sm" style="padding:2px 7px;" title="Novo projeto">+</button>
+        </div>
+        <div id="sidebarProjectList" class="side-projects"></div>
+      </div>
+
+      <div class="side-footer">
+        <button id="btnExportJson" type="button" class="btn btn-sm">Exportar JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Importar JSON
+          <input id="inputImportJson" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btnResetDemo" type="button" class="btn btn-sm">Restaurar demo</button>
+        <button id="btnLogout" type="button" class="btn btn-sm btn-danger">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="legacyMigrationBanner" class="migration-banner hidden">
+        <div>
+          <strong>Dados locais encontrados neste navegador</strong>
+          <span>Detectamos projetos e atividades salvos do seu protótipo anterior (<code>estudio_hub_v2</code>). Deseja enviá-los para sua conta na nuvem?</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnMigrateLegacy" type="button" class="btn btn-sm btn-primary">Subir para a nuvem em 1 clique</button>
+          <button id="btnDismissLegacy" type="button" class="btn btn-sm">Agora não</button>
+        </div>
+      </div>
+
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">
+            <span id="pageAccentDot" class="dot hidden" style="width:12px;height:12px;"></span>
+            <span id="pageTitleText">Central de tarefas</span>
+          </h1>
+          <p id="pageSub">Pendências, alertas, esteira e constância por projeto.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnTopNewProject" type="button" class="btn">+ Novo projeto</button>
+          <button id="btnTopNewCard" type="button" class="btn btn-primary">+ Nova atividade</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: CENTRAL DE TAREFAS (DASHBOARD) -->
+      <section id="view-tasks" class="anim-in">
+        <div class="dash-grid" style="margin-bottom:20px;">
+          <div class="card col-4">
+            <div class="card-head"><h2>Atenção <span id="attnCount" class="count-muted">(0)</span></h2></div>
+            <div id="attentionList" style="max-height:245px;overflow-y:auto;"></div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card-head"><h2>Próximos a sair <span id="upcomingCount" class="count-muted">(0)</span></h2></div>
+            <div id="upcomingList"></div>
+          </div>
+
+          <div class="card col-4">
+            <div class="card-head"><h2>Esteira <span id="pipelineCount" class="count-muted">(0)</span></h2></div>
+            <div id="pipelineList"></div>
+          </div>
+
+          <div class="card col-4" style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+                <strong>Esta semana</strong><span id="weekGoalLabel">meta 3</span>
+              </div>
+              <div class="kpi-big"><span id="weekPosted">0</span> <span class="kpi-sub">concluídas</span></div>
+              <div class="track" style="margin-top:8px;"><div id="weekBar" class="fill" style="background:var(--olive);width:0%;"></div></div>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+                <strong>Este mês</strong><span id="monthGoalLabel">meta 12</span>
+              </div>
+              <div class="kpi-big"><span id="monthPosted">0</span> <span class="kpi-sub">concluídas</span></div>
+              <div class="track" style="margin-top:8px;"><div id="monthBar" class="fill" style="background:var(--olive);width:0%;"></div></div>
+            </div>
+          </div>
+
+          <div class="card col-8">
+            <div class="card-head"><h2>Constância</h2><span class="kpi-sub">Últimas 4 semanas • meta 3</span></div>
+            <div id="consistencyChart" class="chart-bars"></div>
+            <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap;">
+              <span><i class="dot" style="background:var(--olive);display:inline-block;"></i> concluída</span>
+              <span><i class="dot" style="background:var(--blue);display:inline-block;"></i> agendada</span>
+              <span><i class="dot" style="background:var(--amber);display:inline-block;"></i> pendente / atrasada</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Tarefas & atividades por projeto</h2>
+            <div class="filters" style="margin:0;">
+              <select id="filterProject"><option value="all">Todos os projetos</option></select>
+              <select id="filterType"><option value="all">Todos os tipos</option></select>
+              <select id="filterStatus"><option value="all">Todos os status</option></select>
+              <input id="filterSearch" type="search" placeholder="Buscar atividade ou nota..." />
+            </div>
+          </div>
+          <div id="tasksList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VISÃO GERAL DE PROJETOS -->
+      <section id="view-projects" class="hidden anim-in">
+        <div class="subtabs">
+          <button class="subtab active" type="button" data-psub="active">Projetos criados</button>
+          <button class="subtab" type="button" data-psub="paused">Pausados</button>
+          <button class="subtab" type="button" data-psub="cancelled">Projetos cancelados</button>
+        </div>
+        <div id="projectsGrid" class="projects-grid"></div>
+      </section>
+
+      <!-- VIEW 3: ABA DEDICADA DE UM PROJETO -->
+      <section id="view-project-detail" class="hidden anim-in">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="cal-bar" style="margin-bottom:0;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="projDetailStatusBadge" class="badge"></span>
+                <span id="projDetailSegment" style="font-size:13px;color:var(--muted);"></span>
+              </div>
+              <p id="projDetailReason" style="margin:6px 0 0;font-size:13px;color:var(--muted);"></p>
+            </div>
+            <div id="projDetailControls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="cal-bar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h2 style="margin:0;color:var(--brown);">Calendário do projeto</h2>
+              <div class="cal-view-switch" role="tablist" aria-label="Modo de visualização do calendário">
+                <button type="button" data-calview="month" class="active">Mês</button>
+                <button type="button" data-calview="week">Semana</button>
+                <button type="button" data-calview="day">Dia</button>
+              </div>
+              <span class="cal-dnd-hint">Arraste um card para mudar a data</span>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button id="btnCalToday" type="button" class="btn btn-sm">Hoje</button>
+              <button id="btnCalPrev" type="button" class="btn btn-sm">‹</button>
+              <strong id="calRangeLabel" style="min-width:165px;text-align:center;font-size:13.5px;"></strong>
+              <button id="btnCalNext" type="button" class="btn btn-sm">›</button>
+              <button id="btnProjAddCard" type="button" class="btn btn-sm btn-primary">+ Atividade neste projeto</button>
+            </div>
+          </div>
+
+          <div id="calAlertBanner" class="alert-item hidden" style="background:var(--red-soft);border-color:#e6c6c2;"></div>
+          <div id="calendarContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Atividades deste projeto</h2></div>
+          <div id="projTasksList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: IDEIAS -->
+      <section id="view-ideas" class="hidden anim-in">
+        <div class="card" style="margin-bottom:16px;">
+          <form id="quickIdeaForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input id="quickIdeaText" type="text" placeholder="Escreva uma ideia ou tema em uma frase..." style="flex:1;min-width:240px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-soft);" required />
+            <select id="quickIdeaProject" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-soft);"></select>
+            <button class="btn btn-primary" type="submit">+ Guardar ideia</button>
+          </form>
+        </div>
+        <div id="ideasGrid" class="ideas-grid"></div>
+      </section>
+
+      <!-- VIEW 5: STATUS & PARÂMETROS -->
+      <section id="view-statuses" class="hidden anim-in">
+        <div class="dash-grid">
+          <div class="card col-12">
+            <div class="card-head">
+              <div>
+                <h2>Personalizar Status</h2>
+                <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Adicione, renomeie, escolha a cor e defina a fase da esteira (Plano, Execução ou Concluído).</p>
+              </div>
+              <button id="btnAddStatus" type="button" class="btn btn-primary">+ Novo status</button>
+            </div>
+            <div id="statusConfigList"></div>
+          </div>
+
+          <div class="card col-6">
+            <div class="card-head">
+              <div>
+                <h2>Tipos de atividade</h2>
+                <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Ative "Exige formato" apenas nos tipos de gravação/publicação.</p>
+              </div>
+            </div>
+            <form id="addActivityTypeForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="newTypeName" type="text" placeholder="Ex.: Estudo, Roteiro de semanas, Gravar conteúdo" style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface-soft);" required />
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;">
+                <input id="newTypeIsRecord" type="checkbox" /> Exige formato (gravar)
+              </label>
+              <button class="btn btn-sm btn-primary" type="submit">+ Adicionar</button>
+            </form>
+            <div id="activityTypesList" class="chips-wrap" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card col-6">
+            <div class="card-head">
+              <div>
+                <h2>Formatos (quando o tipo exigir)</h2>
+                <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Opções exibidas apenas quando o tipo da atividade tiver Formato: ON.</p>
+              </div>
+            </div>
+            <form id="addFormatForm" style="display:flex;gap:8px;">
+              <input id="newFormatName" type="text" placeholder="Ex.: Reels, Short, Carrossel, Vídeo longo" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface-soft);" required />
+              <button class="btn btn-sm btn-primary" type="submit">+ Adicionar</button>
+            </form>
+            <div id="formatsList" class="chips-wrap" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- BOTÃO FLUTUANTE DE IDEIA RÁPIDA -->
+  <button id="fabNewIdea" type="button" class="fab hidden">+ Nova ideia</button>
+
+  <!-- MODAL DE ATIVIDADE (CARD) -->
+  <div id="cardModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;">
+          <span class="badge" style="background:var(--surface-soft);color:var(--muted);">ATIVIDADE</span>
+          <input id="cardTitle" type="text" placeholder="Ex.: Estudar 30 min tal assunto / Criar roteiro..." style="border:0;font-weight:700;font-size:16px;outline:none;width:100%;max-width:460px;background:transparent;" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-danger hidden" type="button" id="btnDeleteCard">Excluir</button>
+          <button class="btn btn-sm btn-primary" type="button" id="btnSaveCard">Salvar</button>
+          <button class="btn btn-sm" type="button" data-close-modal="cardModal">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <div class="field">
+            <label for="cardProject">Projeto</label>
+            <select id="cardProject"></select>
+          </div>
+          <div class="field">
+            <label for="cardType">Tipo de atividade</label>
+            <select id="cardType"></select>
+          </div>
+          <div id="formatFieldWrap" class="field hidden">
+            <label for="cardFormat">Formato (gravação)</label>
+            <select id="cardFormat"></select>
+          </div>
+          <div class="field">
+            <label for="cardStatus">Status</label>
+            <select id="cardStatus"></select>
+          </div>
+          <div class="field">
+            <label for="cardPriority">Prioridade</label>
+            <select id="cardPriority">
+              <option value="Baixa">Baixa</option>
+              <option value="Normal" selected>Normal</option>
+              <option value="Alta">Alta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cardDate">Data / prazo</label>
+            <input id="cardDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="cardDuration">Duração / horizonte</label>
+            <input id="cardDuration" type="text" placeholder="Ex.: 30 min, 3 semanas, 2h" />
+          </div>
+          <div class="field">
+            <label>Cor do card (opcional)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="cardColorPicker" type="color" value="#3c281e" style="width:44px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;" />
+              <input id="cardColorValue" type="hidden" value="" />
+              <button id="btnClearCardColor" type="button" class="btn btn-sm">Usar cor do projeto</button>
+            </div>
+            <span id="cardColorHint" style="font-size:11px;color:var(--muted);">Usando cor padrão do projeto</span>
+            <div class="color-swatches" data-target="cardColor"></div>
+          </div>
+          <div class="field">
+            <label for="cardLink">Link de apoio / arquivo</label>
+            <input id="cardLink" type="url" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:13px;font-weight:700;color:var(--brown);display:block;margin-bottom:6px;">Plano / Roteiro / Anotações</label>
+          <div class="editor-box">
+            <div class="editor-toolbar">
+              <button type="button" data-rte-cmd="bold" title="Negrito">N</button>
+              <button type="button" data-rte-cmd="italic" title="Itálico">I</button>
+              <button type="button" data-rte-cmd="underline" title="Sublinhado">S</button>
+              <button type="button" data-rte-cmd="insertUnorderedList" title="Lista">• Lista</button>
+            </div>
+            <div id="cardNotes" class="rte" contenteditable="true"></div>
+          </div>
+
+          <label for="cardOutcome" style="font-size:13px;font-weight:700;color:var(--brown);display:block;margin-bottom:6px;">Critério de conclusão / Observações</label>
+          <textarea id="cardOutcome" rows="4" placeholder="Ex.: Fechar roteiro das próximas 3 semanas ou concluir resumo..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE NOVO PROJETO -->
+  <div id="projectModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <strong style="color:var(--brown);">Novo projeto</strong>
+        <button class="btn btn-sm" type="button" data-close-modal="projectModal">✕</button>
+      </div>
+      <form id="projectForm" class="modal-body single">
+        <div class="field">
+          <label for="projName">Nome do projeto</label>
+          <input id="projName" type="text" placeholder="Ex.: Crescer conta no TikTok / Canal do YouTube" required />
+        </div>
+        <div class="field">
+          <label for="projSegment">Segmento / Foco</label>
+          <input id="projSegment" type="text" placeholder="Ex.: Estudos, Aquisição, Conteúdo" required />
+        </div>
+        <div class="field">
+          <label for="projGoal">Meta semanal de atividades</label>
+          <input id="projGoal" type="number" min="1" max="30" value="3" />
+        </div>
+        <div class="field">
+          <label for="projColor">Cor da aba e calendário</label>
+          <input id="projColor" type="color" value="#4a613b" style="height:42px;padding:4px;" />
+          <div class="color-swatches" data-target="projColor"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Criar aba de projeto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE TOASTS -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
